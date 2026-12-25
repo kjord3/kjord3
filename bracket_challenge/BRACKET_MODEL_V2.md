@@ -1,0 +1,71 @@
+# Bracket model v2
+
+Predicts the NCAA men's tournament field and seeds from each team's Selection Sunday résumé. Scored like the Bracket Matrix (Paymon score: 3 points per team picked, 3 more for an exact seed, 1 for a seed one line off; 408 is perfect).
+
+```
+Rscript bracket_model_v2.R                          # backtest 2008-2026
+Rscript bracket_model_v2.R predict sheet_2027.csv   # predict a season (76-team field by default; add 68 for the old format)
+```
+Packages: dplyr, readr, glmnet.
+
+## Results
+
+Walk-forward: each season is predicted by a model trained only on earlier seasons.
+
+| Season | Teams | Exact seed | Off by 1 | Paymon | Matrix consensus | Average bracketologist |
+|---|---|---|---|---|---|---|
+| 2021 | 66 | 38 | 20 | 332 | – | – |
+| 2022 | 67 | 47 | 15 | 357 | 370 | 347 |
+| 2023 | 65 | 36 | 23 | 326 | 379 | 357 |
+| 2024 | 66 | 36 | 23 | 329 | 342 | 339 |
+| 2025 | 67 | 53 | 12 | **372** | 366 | 355 |
+| 2026 | 67 | 46 | 20 | 359 | 388 | 371 |
+
+2021-26 totals: 398/408 teams, 64.3% exact seeds, 92.7% within one line, 345.8 Paymon a year.
+
+v1 (`matrix_challenge.R`) scored 363 on 2025 but was only ever tested on that one season. With its bugs fixed and each season tested by a model trained on the other 2021-25 seasons, its features and models average about 327: 319, 312, 314, 322 and 366.
+
+## What changed from v1
+
+1. **Data: 18 seasons, not 5.** `resumes_2008_2026.csv` has every Division I team from 2008-2026 as of Selection Sunday: NET (RPI before 2019), KenPom, BPI, Torvik rank, KPI and SOR (2021-25, from `matrix.csv`), AP rank the week before, W-L, conference record, Q1A/Q1/Q2/Q3/Q4 records, an estimated wins above bubble, seed, the committee's overall seed (2012-26), conference champion and eligibility. With only 2021-25 to learn from, the model overfits. This change is the biggest gain.
+2. **Conference champions fixed** in `matrix.csv`:
+   - 2022 Jacksonville St. got the ASUN bid (Bellarmine was ineligible).
+   - 2023 Fairleigh Dickinson got the NEC bid (Merrimack was ineligible).
+   - 2025 UC San Diego won the Big West, not San Diego St.
+3. **Banned teams can't be picked:** 2021 Arizona and Auburn, 2022 Oklahoma St., and others.
+4. **At-large model trains on non-champions only.** v1 counted every champion as an at-large "Yes".
+5. **Both steps are ranking models.** Each learns, within a season, which of two teams the committee put ahead. That matches the problem (a fixed number of slots) better than a yes/no or ordinal model. The seed step learns from the committee's full 1-68 seed list, not just the 16 lines.
+6. **Training and prediction match:**
+   - v1's `BPI_` had `+ NET` in training but not in prediction.
+   - `scale()` used different samples in training and prediction.
+   - The coefficients were typed in by hand. They now come from the fit.
+   - `BPI_` divided by `KPI_cwg`, which can be near zero. It is gone.
+7. **Blank Q1/Q4 values handled.** `matrix.csv` leaves them blank for about half the teams. v1 quietly dropped those rows, so those teams could never be picked.
+8. **First Four / Opening Round** pairs the last at-large teams and the lowest champions, as the committee does. It works for 65-, 68- and 76-team fields; 2027 has 76 teams and 44 at-large bids.
+9. **Paymon is computed from the data.** v1 had the counts typed in and gave 2 points per exact seed.
+
+## What drives the predictions
+
+Getting in: wins above bubble matters most, then Q1 and Q2 wins, then conference record. Fifteen or more losses is penalized hard. Seeding: wins above bubble, the AP poll from the week before, NET, the predictive ratings and Q1A wins.
+
+Things that did not help in testing:
+- **Official KPI and SOR for 2021-25.** Adding them made 2021-25 slightly worse (342 vs 347 a year).
+- **A Torvik-style predictive rating** added on top of the others.
+- **Schedule strength and conference strength** on their own: NET, WAB and the quadrants already carry them.
+- **Conference-tournament wins and last-10 record.**
+
+## Known gaps
+
+- **The Matrix is still about 20 points a year ahead in 2022-26.** Most of the gap is in 2023 and 2026. Bracketologists see things a team sheet doesn't show: injuries (West Virginia 2025), the committee's February top-16 preview and Sunday contingency moves (Purdue 2026).
+- **2026's Selection Sunday NET is estimated** from the March 9 NET plus that week's ratings changes. That hurts the 2026 low seeds.
+- **The WAB column is an estimate from game results.** For a new season, use Torvik's WAB from the team sheet.
+
+## Predicting a new season
+
+Make a CSV with the columns of `resumes_2008_2026.csv` for every team, and leave `Seed` and `Overall_Seed` empty. Most values come from the Torvik/NCAA team sheet on Selection Sunday, plus the W-L, conference record and AP poll. `Champ` = 1 for conference champions; `Ineligible` = 1 for banned or transitioning teams.
+
+Data sources:
+- Kaggle March Machine Learning Mania 2026 (games, seeds, conference tournaments, Massey ordinals)
+- Wikipedia (committee seed lists)
+- The Bracket Matrix (consensus scores)
+- `matrix.csv` (Torvik team-sheet values)
