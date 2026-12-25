@@ -115,7 +115,7 @@ For each kind of information the model might be missing, I built features and ra
 | Preseason expectations | preseason AP rank | -0.3 | +0.5 | fail |
 | Nonlinear seeding | boosted trees on team pairs | -0.5 | -1.3 | fail |
 | Linear + boosted average | – | -0.5 | 0.0 | fail |
-| Committee top-16 preview | February reveal rank | about +0.5 | about +0.5 | fail |
+| Committee top-16 preview (tested earlier, leave-one-season-out) | February reveal rank | about +0.5 (2017-19) | about +0.5 | fail |
 
 What this says:
 - **Availability:** the committee does not consistently adjust for injuries. The availability columns do catch real cases (Cooper Flagg 2025, Caleb Wilson and JT Toppin 2026), but those teams were not marked down in a consistent way.
