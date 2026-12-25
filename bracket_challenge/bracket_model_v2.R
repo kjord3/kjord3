@@ -14,7 +14,8 @@
 #    and scale() used different samples). Coefficients come from the fit, not typed in.
 #  * First Four / Opening Round handled like the committee; works for 65, 68 and 76-team fields.
 #  * Every season is tested with a model trained without it; Paymon is computed, not hard-coded.
-# New features: quadrant 1A wins, Q2 record, Q3+Q4 losses, wins above bubble, W-L and conference record,
+# New features: TIER rank at Selection Sunday (passed a pre-set test: +1.2 Paymon/yr on 2008-19, +1.9 on 2021-26),
+#   quadrant 1A wins, Q2 record, Q3+Q4 losses, wins above bubble, W-L and conference record,
 #   15+ loss and losing-conference flags, AP rank the week before Selection Sunday, within-season ranks.
 #
 # Usage:  Rscript bracket_model_v2.R                          # backtest 2008-2026
@@ -29,6 +30,7 @@ prep <- function(d) {
   d %>% group_by(Year) %>% mutate(
     BPI = coalesce(BPI, KP), TRK = coalesce(TRK, KP),
     l_net = lr(NET), l_qual = (lr(KP) + lr(BPI) + lr(TRK)) / 3,          # NET and the predictive average
+    TIER = coalesce(TIER, KP), l_tier = lr(TIER), sr_tier = log(rank(l_tier)),   # TIER rank at Selection Sunday
     sr_net = log(rank(l_net)), sr_qual = log(rank(l_qual)), sr_wab = log(rank(-WAB)), sr_q1w = log(rank(-Q1_W)),
     wpct = W / (W + L), wl = W - L, conf_wpct = Conf_W / pmax(Conf_W + Conf_L, 1),
     sub500 = as.integer(conf_wpct < 0.5), l15 = as.integer(L >= 15),
@@ -36,7 +38,7 @@ prep <- function(d) {
     in_field = as.integer(!is.na(Seed))) %>% ungroup()
 }
 AL_F <- c("l_net", "sr_net", "l_qual", "sr_qual", "WAB", "sr_wab", "Q1A_W", "Q1_W", "Q1_L", "Q2_W", "Q2_L", "bad_l",
-          "sr_q1w", "wpct", "L", "wl", "conf_wpct", "sub500", "l15", "l_ap")
+          "sr_q1w", "wpct", "L", "wl", "conf_wpct", "sub500", "l15", "l_ap", "l_tier", "sr_tier")
 SD_F <- c(AL_F, "Champ", "ranked")
 
 # pairwise ranking model: P(i ahead of j) = logistic(w . (x_i - x_j)), ridge penalty, no intercept

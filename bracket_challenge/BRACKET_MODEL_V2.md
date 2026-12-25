@@ -15,13 +15,13 @@ Walk-forward: each season is predicted by a model trained only on earlier season
 | Season | Teams | Exact seed | Off by 1 | Paymon | Matrix consensus | Average bracketologist |
 |---|---|---|---|---|---|---|
 | 2021 | 66 | 38 | 20 | 332 | – | – |
-| 2022 | 67 | 47 | 15 | 357 | 370 | 347 |
+| 2022 | 67 | 49 | 13 | 361 | 370 | 347 |
 | 2023 | 65 | 36 | 23 | 326 | 379 | 357 |
-| 2024 | 66 | 36 | 23 | 329 | 342 | 339 |
-| 2025 | 67 | 53 | 12 | **372** | 366 | 355 |
+| 2024 | 66 | 35 | 25 | 328 | 342 | 339 |
+| 2025 | 66 | 52 | 12 | 366 | 366 | 355 |
 | 2026 | 67 | 46 | 20 | 359 | 388 | 371 |
 
-2021-26 totals: 398/408 teams, 64.3% exact seeds, 92.7% within one line, 345.8 Paymon a year.
+2021-26 totals: 397/408 teams, 64.5% exact seeds, 92.9% within one line, 345.3 Paymon a year (2016-19: 328.5).
 
 v1 (`matrix_challenge.R`) scored 363 on 2025 but was only ever tested on that one season. With its bugs fixed and each season tested by a model trained on the other 2021-25 seasons, its features and models average about 327: 319, 312, 314, 322 and 366.
 
@@ -43,6 +43,24 @@ v1 (`matrix_challenge.R`) scored 363 on 2025 but was only ever tested on that on
 7. **Blank Q1/Q4 values handled.** `matrix.csv` leaves them blank for about half the teams. v1 quietly dropped those rows, so those teams could never be picked.
 8. **First Four / Opening Round** pairs the last at-large teams and the lowest champions, as the committee does. It works for 65-, 68- and 76-team fields; 2027 has 76 teams and 44 at-large bids.
 9. **Paymon is computed from the data.** v1 had the counts typed in and gave 2 points per exact seed.
+
+## TIER and big-game results
+
+`resumes_2008_2026.csv` has TIER as of Selection Sunday for every team: the TIER core fit on games through Selection Sunday, with the previous season as prior. It also has big-game columns:
+- **NET-based:** top-10 and top-25 wins, and the best win on the quadrant location scale.
+- **TIER-based:** TIER's WAB, quality wins (wins weighted by how hard they would be for a bubble team), bad losses, best win and wins over TIER's top 25.
+
+Each set was tested with a rule fixed beforehand: add it only if 2008-19 gains at least 1 Paymon point a year with no teams lost, then confirm on 2021-26 (leave-one-season-out).
+
+| Added to the model | 2008-19 Paymon/yr | 2021-26 Paymon/yr | Kept? |
+|---|---|---|---|
+| nothing (team-sheet inputs) | 322.0 | 343.3 | – |
+| TIER rank | 323.2 | 345.2 | **yes** |
+| big games, NET | 322.7 | 343.0 | no |
+| big games, TIER | 321.1 | 346.7 | no: helps recent seasons, hurts 2008-19 |
+| TIER rank + big games, TIER | 320.6 | 347.7 | no |
+
+TIER rank is in the model. On the walk-forward backtest it gains 2.7 a year on 2016-19 and is flat on 2021-26 (345.3 vs 345.8). The big-game columns stay in the file for anyone who wants to test them further. TIER's big-game numbers do help 2021-26, which could mean the committee now weighs big wins more, but four seasons can't settle that.
 
 ## What drives the predictions
 
