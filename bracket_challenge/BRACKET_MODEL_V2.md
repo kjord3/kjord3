@@ -97,6 +97,35 @@ Most of the remaining gap is the order of nearly equal teams at the seed-line bo
 
 **What would help most now:** a `torvik26.csv` (the team sheet as of Selection Sunday 2026, the file `top25.r` reads). With it, 2026 gets real Selection Sunday numbers instead of week-old ones.
 
+## Missing-information study
+
+For each kind of information the model might be missing, I built features and ran the full model forward in time: each season predicted only from earlier seasons, using the Python version of the model with recent seasons weighted more. The pass rule was fixed before any results: at least +1.0 Paymon a year on 2012-19 with no fewer teams picked, then confirmed on 2021-26.
+
+| Information | Features | 2012-19 vs baseline | 2021-26 vs baseline | Verdict |
+|---|---|---|---|---|
+| Baseline | – | 330.3 / yr | 349.3 / yr | – |
+| Head-to-head | net head-to-head wins, entered pair by pair | -1.3 | -1.0 | fail |
+| Player availability | share of minutes of regulars out for the last 2 games, recent absences, top player out | -0.8 | -2.8 | fail |
+| Recent absences only | – | -2.0 | -2.5 | fail |
+| Availability, seeding step only | – | -0.8 | -1.3 | fail |
+| Sunday championship games | won / lost on Selection Sunday | -0.6 | -2.8 | fail |
+| Non-conference schedule | non-conference SOS | +1.0 (+1 team) | -0.3 | passes 2012-19, not confirmed: not kept |
+| Road record | road + neutral wins, road win % | -0.1 | -2.3 | fail |
+| Program pedigree | appearances in last 5, last seed, best seed in 3 | -3.1 | -0.8 | fail |
+| Preseason expectations | preseason AP rank | -0.3 | +0.5 | fail |
+| Nonlinear seeding | boosted trees on team pairs | -0.5 | -1.3 | fail |
+| Linear + boosted average | – | -0.5 | 0.0 | fail |
+| Committee top-16 preview | February reveal rank | about +0.5 | about +0.5 | fail |
+
+What this says:
+- **Availability:** the committee does not consistently adjust for injuries. The availability columns do catch real cases (Cooper Flagg 2025, Caleb Wilson and JT Toppin 2026), but those teams were not marked down in a consistent way.
+- **Head-to-head:** the committee does weigh it (the fitted weight is positive), but only about 1 in 8 pairs of tournament teams met, and it did not improve predictions.
+- **Reputation:** pedigree and preseason expectations add nothing beyond the current AP poll.
+
+With the information that can be gathered for past seasons, the model is at its limit. The remaining gap to the Matrix is the order of near-equal teams, plus information bracketologists have that isn't recorded anywhere I can reach: the committee's thinking as reported during the season, and timely injury news.
+
+`resumes_2008_2026.csv` now also has `Miss_Share`, `Miss_Share_Recent`, `Top_Player_Out` and `Players_Out` (from hoopR box scores, as of Selection Sunday) for further tests.
+
 ## Known gaps
 
 - **The Matrix is still about 20 points a year ahead in 2022-26.** Most of the gap is in 2023 and 2026. Bracketologists see things a team sheet doesn't show: injuries (West Virginia 2025), the committee's February top-16 preview and Sunday contingency moves (Purdue 2026).
