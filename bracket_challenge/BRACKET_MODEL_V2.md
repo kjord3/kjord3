@@ -5,6 +5,7 @@ Predicts the NCAA men's tournament field and seeds from each team's Selection Su
 ```
 Rscript bracket_model_v2.R                          # backtest 2008-2026
 Rscript bracket_model_v2.R predict sheet_2027.csv   # predict a season (76-team field by default; add 68 for the old format)
+HALF=5 Rscript bracket_model_v2.R                  # optional: weight recent seasons more (half-life in seasons)
 ```
 Packages: dplyr, readr, glmnet.
 
@@ -71,6 +72,30 @@ Things that did not help in testing:
 - **A Torvik-style predictive rating** added on top of the others.
 - **Schedule strength and conference strength** on their own: NET, WAB and the quadrants already carry them.
 - **Conference-tournament wins and last-10 record.**
+
+## The gap to the Bracket Matrix
+
+I compared the model team by team with the Matrix consensus for 2022, 2024, 2025 and 2026. The Matrix is ahead by about 52 points over those four seasons: 12, 5, 10 and 25.
+
+| Where the points go | Points |
+|---|---|
+| Seeding, lines 1-4 | about 22 |
+| Seeding, champions on lines 13-16 (almost all 2026) | about 15 |
+| Seeding, at-large teams on lines 9-12 | about 8 |
+| Which teams get in | about 6 |
+
+What I tested to close it:
+
+| Change | Result | Kept? |
+|---|---|---|
+| Committee's February top-16 preview (`top16_preview_2017_2026.csv`) | +0.3 to +0.8 a year; the Selection Sunday résumé already contains it | no |
+| Extra weight on power-conference tournament champions | no consistent miss to fix | no |
+| Weighting recent seasons more (`HALF` setting) | helps 2021-26 by 2.4, hurts 2016-19 by 2.5 in this model | option only (default off) |
+| Real Selection Sunday data for 2026 | given week-old data like 2026's, the model loses 4 points in 2025 and 12 in 2024 | needs the data (see below) |
+
+Most of the remaining gap is the order of nearly equal teams at the seed-line borders. The model misses the committee's seed list by about 2 spots per team on average.
+
+**What would help most now:** a `torvik26.csv` (the team sheet as of Selection Sunday 2026, the file `top25.r` reads). With it, 2026 gets real Selection Sunday numbers instead of week-old ones.
 
 ## Known gaps
 

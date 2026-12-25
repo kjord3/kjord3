@@ -24,6 +24,7 @@
 suppressPackageStartupMessages({library(dplyr); library(readr); library(glmnet)})
 args <- commandArgs(trailingOnly = TRUE)
 hist_path <- "resumes_2008_2026.csv"
+HALF <- as.numeric(Sys.getenv("HALF", "Inf"))  # recency half-life in seasons; Inf = all seasons equal (default: 3 or 5 helped 2021-26 but not 2016-19)
 
 prep <- function(d) {
   lr <- function(x) log(pmax(x, 1))
@@ -44,14 +45,18 @@ SD_F <- c(AL_F, "Champ", "ranked")
 # pairwise ranking model: P(i ahead of j) = logistic(w . (x_i - x_j)), ridge penalty, no intercept
 fit_rank <- function(tr, feats, label, C) {
   M <- as.matrix(tr[, feats]); mu <- colMeans(M); s <- apply(M, 2, sd); s[s == 0] <- 1
-  X <- list()
+  X <- list(); W <- list(); ymax <- max(tr$Year)
   for (yr in unique(tr$Year)) {
     g <- tr[tr$Year == yr, ]; x <- scale(as.matrix(g[, feats]), mu, s); y <- g[[label]]
     ij <- which(outer(y, y, ">"), arr.ind = TRUE)
-    if (nrow(ij)) X[[length(X) + 1]] <- x[ij[, 1], , drop = FALSE] - x[ij[, 2], , drop = FALSE]
+    if (nrow(ij)) {
+      X[[length(X) + 1]] <- x[ij[, 1], , drop = FALSE] - x[ij[, 2], , drop = FALSE]
+      W[[length(W) + 1]] <- rep(0.5^((ymax - yr) / HALF), nrow(ij))      # recent seasons count more
+    }
   }
-  X <- do.call(rbind, X); X <- rbind(X, -X); Y <- rep(c(1, 0), each = nrow(X) / 2)
-  m <- glmnet(X, Y, family = "binomial", alpha = 0, lambda = 1 / (C * nrow(X)), intercept = FALSE, standardize = FALSE)
+  X <- do.call(rbind, X); W <- unlist(W); W <- W / mean(W)
+  X <- rbind(X, -X); Y <- rep(c(1, 0), each = nrow(X) / 2); W <- c(W, W)
+  m <- glmnet(X, Y, weights = W, family = "binomial", alpha = 0, lambda = 1 / (C * nrow(X)), intercept = FALSE, standardize = FALSE)
   w <- as.vector(coef(m))[-1]
   list(w = setNames(w, feats), score = function(d) as.vector(scale(as.matrix(d[, feats]), mu, s) %*% w))
 }
@@ -125,7 +130,7 @@ summ <- function(r, lab) {
                            100 * sum(x$exact) / sum(x$teams), 100 * sum(x$exact + x$off1) / sum(x$teams), mean(x$paymon))
   cat(lab, "\n  2021-26:", b(r[r$Year >= 2021, ]), "\n  2016-19:", b(r[r$Year %in% 2016:2019, ]), "\n")
 }
-loso <- run("loso"); walk <- run("walk")
+walk <- run("walk"); loso <- if (Sys.getenv("WALK_ONLY") == "1") walk else run("loso")
 summ(walk, "WALK-FORWARD (train on earlier seasons only)"); summ(loso, "LEAVE-ONE-SEASON-OUT")
 print(walk %>% filter(Year >= 2021) %>% select(Year, teams, exact, off1, paymon, wrong_in, left_out), row.names = FALSE)
 cat("\nBracket Matrix consensus, same scoring: 2022 370 | 2023 379 | 2024 342 | 2025 366 | 2026 388\n")
