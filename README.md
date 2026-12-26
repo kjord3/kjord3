@@ -4,13 +4,13 @@
 </p>
 
 ---
+💻 **E-Commerce Analytics Analyst (2026-Present) | Rural King**
+
 🎓 **B.S. in Statistics (2021-2025) | University of Illinois Urbana–Champaign**
 
 🎓 **M.S. in Data Analytics Engineering (2026-2027) | Northeastern University**
 
 💻 **Machine Learning + AI Intern @ Illinois ATLAS** 
-
-💻 **Business Process Improvement Intern @ Illinois ATLAS**
 
 ---
 
@@ -24,13 +24,13 @@ Currently, I’m focused on:
 - Applying **machine learning** and **predictive modeling** to solve business problems  
 - Communicating findings to both technical and non-technical audiences  
 
-Resume: https://github.com/kjord3/kjord3/tree/main/KalebJordanResume26.pdf
+Resume: https://github.com/kjord3/kjord3/tree/main/KalebJordanResume2027.pdf
 
 ---
 
 ## 🛠️ Technical Skills
 **Languages & Tools:**  
-`Python` · `R` · `SQL` · `Tableau` · `Microsoft Office` · `AWS Services` · `Git/GitHub`  
+`Python` · `R` · `SQL` · `Tableau` · `Microsoft Office` · `AWS Services` · `Git/GitHub`  · `Google Analytics 4` · `Looker`    
 
 **Core Skills:**  
 - Data Cleaning & Wrangling  
@@ -57,7 +57,8 @@ Showcasing analytical thinking by evaluating how teams and analysts use Stuff+ t
 
 ## 🎓 Certifications
 - **Google Data Analytics Professional Certificate**  
-- **Data Science Certificate**, University of Illinois  
+- **Data Science Certificate**, University of Illinois
+- **Analytics Engineering course**, LinkedIn Learning 
 - **Machine Learning + AI Internship Experience**, Illinois ATLAS  
 
 ---
